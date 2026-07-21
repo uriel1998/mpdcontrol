@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 ################################################################################
 # A rewritten script of a utility to make it simple to control MPD without 
@@ -29,11 +29,14 @@ fi
 
 # Globals
 # check for helper programs
-grep_bin=$(which grep)
-mpc_bin=$(which mpc)
-fzf_bin=$(which fzf)
+export grep_bin=$(which grep)
+export mpc_bin=$(which mpc)
+export fzf_bin=$(which fzf)
 mpdq_bin=$(which mpdq)
-jq_bin=$(which jq)
+if [ -f ${mpdq_bin} ];then 
+	mpdq_bin="${HOME}/bin/mpdq"
+fi
+export jq_bin=$(which jq)
 INCLUDE_SOURCES=""
 LISTEN_TO_DI_PLS=""
 # ADDMODE can be 
