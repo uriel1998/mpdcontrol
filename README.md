@@ -22,6 +22,11 @@ It can combine:
 
 There's icons in the picker to indicate what sort of thing you're selecting, and then it'll queue up the appropriate things.  Or you can have it instantly change clear whatever's playing.  Or have it change after the currently-playing track (unless that's a stream, since streams often don't end).  
 
+When adding tracks by genre, album artist, or album, mpdcontrol skips MPD paths
+containing a hidden file or directory component, such as `.stversions`. The
+filter runs before `--shuffle` and `--limit`, so the limit counts only eligible
+tracks. The optional random "Bumper" track uses the same filter.
+
 Also, if you have anything in the "Bumper" genre, like "radio changing static" sounds, it'll play that to signify the new change.  It amuses me.
 
 The additional script, `add_soundclip.sh` will **add** a random track from the "Sound Clip" genre to the end of the queue, if there is not already a track from that genre in the queue. It uses the same config files as `mpdcontrol`, and can be called on demand or on a timer.

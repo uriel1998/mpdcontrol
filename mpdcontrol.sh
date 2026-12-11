@@ -253,17 +253,13 @@ function add_matching_paths() {
 	local tag_value="$2"
 	local match_path=""
 
-	if [ "$SHUFFLE" -eq 0 ] && [ -z "$LIMIT" ]; then
-		mpc_action findadd "$tag_name" "$tag_value"
-		return 0
-	fi
-
 	while IFS= read -r match_path; do
 		if [ -n "$match_path" ]; then
 			mpc_action add "$match_path"
 		fi
 	done < <(
 		${mpc_bin} --host "${host_arg}" --port "${MPD_PORT}" find "$tag_name" "$tag_value" |
+		filter_visible_mpd_paths |
 		if [ "$SHUFFLE" -eq 1 ]; then
 			shuf
 		else
@@ -275,6 +271,17 @@ function add_matching_paths() {
 			cat
 		fi
 	)
+}
+
+# MPD can index hidden backup directories such as .stversions. Exclude a URI
+# when any path component starts with a dot, including a hidden MP3 filename.
+function filter_visible_mpd_paths() {
+	local path=""
+	while IFS= read -r path; do
+		if [[ -n "$path" && ! "$path" =~ (^|/)\.[^/]+($|/) ]]; then
+			printf '%s\n' "$path"
+		fi
+	done
 }
 
 function show_preview_record() {
@@ -583,7 +590,7 @@ clearmode (){
 				mpc_action crop
 			fi
 			# if there is anything in genre "Bumper" then choose one randomly and add it.
-			SongStem=$(${mpc_bin} --host "${host_arg}" --port "${MPD_PORT}" find genre "Bumper" | shuf -n1)
+			SongStem=$(${mpc_bin} --host "${host_arg}" --port "${MPD_PORT}" find genre "Bumper" | filter_visible_mpd_paths | shuf -n1)
 			if [ "$SongStem" != "" ];then
 				SongFile="$MPDBASE/$SongStem"
 				mpc_action add "${SongStem}"
